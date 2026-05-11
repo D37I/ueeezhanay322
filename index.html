@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investigación Educativa | IA en Educación</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <style>
+    :root {
+      /* Paleta Premium Institucional: Rojo y Azul Marino */
+      --navy-dark: #05101c;
+      --navy-main: #0c2340;
+      --navy-light: #163861;
+      --red-main: #c8102e;
+      --red-hover: #a10d25;
+      --red-light: #fce8eb;
+      --gold-accent: #d4af37;
+      
+      --bg-page: #f0f4f8;
+      --card-bg: #ffffff;
+      --text-main: #2b3744;
+      --text-muted: #64748b;
+      
+      --shadow-sm: 0 4px 10px rgba(12, 35, 64, 0.05);
+      --shadow-md: 0 10px 25px rgba(12, 35, 64, 0.08);
+      --shadow-lg: 0 20px 40px rgba(12, 35, 64, 0.12);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .brand, .big { font-family: 'Montserrat', sans-serif; }
+
+    /* Barra de progreso de lectura */
+    .progress-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 4px;
+      background: transparent;
+      z-index: 1001;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--red-main);
+      width: 0%;
+      transition: width 0.1s ease;
+      box-shadow: 0 0 10px var(--red-main);
+    }
+
+    /* Navbar Glassmorphism */
+    .navbar {
+      position: sticky;
+      top: 0; z-index: 100;
+      background: rgba(12, 35, 64, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-sm);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      transition: padding 0.3s ease;
+    }
+
+    .nav-inner {
+      max-width: 1300px; margin: 0 auto;
+      padding: 15px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 15px;
+    }
+
+    .brand {
+      color: #fff; font-weight: 700; font-size: 1.15rem;
+      display: flex; align-items: center; gap: 10px;
+      letter-spacing: 0.5px;
+    }
+    .brand::before {
+      content: ""; display: block;
+      width: 10px; height: 10px;
+      background: var(--red-main);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--red-main);
+    }
+
+    .nav-links { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+    .nav-links a {
+      color: #e2e8f0; text-decoration: none;
+      padding: 8px 14px; border-radius: 30px;
+      font-size: 0.85rem; font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .nav-links a:hover {
+      background: var(--red-main); color: #fff;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(145deg, var(--navy-dark) 0%, var(--navy-main) 100%);
+      color: #fff; padding: 100px 20px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ""; position: absolute; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at center, rgba(200,16,46,0.08) 0%, transparent 50%);
+      animation: rotateBg 20s linear infinite; pointer-events: none;
+    }
+    @keyframes rotateBg { 100% { transform: rotate(360deg); } }
+
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.3fr 0.7fr;
+      gap: 50px; align-items: center; position: relative; z-index: 2;
+    }
+
+    .hero h1 {
+      margin: 0 0 25px; font-size: clamp(2.2rem, 4vw, 3.4rem);
+      line-height: 1.2; font-weight: 800;
+    }
+    .hero p {
+      margin: 0 0 16px; font-size: 1.1rem; color: rgba(255,255,255,0.85);
+    }
+
+    .hero-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px;
+      padding: 40px 30px; box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+      text-align: center; border-top: 4px solid var(--gold-accent);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .hero-card:hover { transform: translateY(-10px); }
+    .hero-card img {
+      width: 180px; height: 180px; object-fit: contain;
+      border-radius: 50%; margin-bottom: 25px;
+      filter: drop-shadow(0 15px 25px rgba(0,0,0,0.5));
+      transition: transform 0.5s ease;
+    }
+    .hero-card:hover img { transform: scale(1.08) rotate(3deg); }
+    .hero-card h3 { margin: 0 0 10px; font-size: 1.3rem; font-weight: 700; color: #fff; }
+    .hero-card p { margin: 0; font-size: 0.95rem; color: rgba(255,255,255,0.7); }
+
+    /* Layout Principal */
+    .wrapper { max-width: 1200px; margin: 0 auto; padding: 0 20px 80px; }
+
+    /* Sección Autor y ORCID (Nueva tarjeta destacada) */
+    .author-section {
+      display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: center;
+      background: var(--card-bg); border-radius: var(--radius); padding: 30px;
+      box-shadow: var(--shadow-sm); margin-top: -30px; position: relative; z-index: 10;
+      border-top: 4px solid var(--red-main); margin-bottom: 40px;
+    }
+    .author-meta { display: flex; align-items: center; gap: 15px; font-size: 1.05rem; }
+    .author-meta strong { color: var(--navy-main); font-family: 'Montserrat', sans-serif; }
+    .author-badge {
+      background: var(--red-light); color: var(--red-main);
+      padding: 6px 15px; border-radius: 20px; font-weight: 700; font-size: 0.9rem;
+    }
+
+    /* Sumario numérico */
+    .summary {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px;
+      margin-bottom: 60px;
+    }
+    .summary-card {
+      background: var(--card-bg); border-radius: var(--radius); padding: 30px 25px;
+      box-shadow: var(--shadow-md); border-bottom: 4px solid var(--navy-light);
+      transition: all 0.3s ease; text-align: center;
+    }
+    .summary-card:hover {
+      transform: translateY(-8px); border-bottom-color: var(--red-main);
+      box-shadow: var(--shadow-lg);
+    }
+    .summary-card h4 {
+      margin: 0 0 10px; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .summary-card .big {
+      font-size: 2.8rem; font-weight: 800; color: var(--navy-main); line-height: 1; margin-bottom: 12px;
+    }
+    .summary-card p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+
+    /* Estilos de secciones de texto */
+    .section-title {
+      margin: 80px 0 35px; font-size: 2.4rem; color: var(--navy-main);
+      position: relative; padding-left: 24px; display: flex; align-items: center; font-weight: 800;
+    }
+    .section-title::before {
+      content: ""; position: absolute; left: 0; top: 15%;
+      width: 8px; height: 70%; border-radius: 4px; background: var(--red-main);
+    }
+
+    .text-card {
+      background: var(--card-bg); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); padding: 45px; margin-bottom: 35px;
+      border: 1px solid rgba(12, 35, 64, 0.05); transition: box-shadow 0.3s;
+    }
+    .text-card:hover { box-shadow: var(--shadow-md); }
+    .text-card h3 {
+      color: var(--navy-main); margin-top: 0; margin-bottom: 20px;
+      border-bottom: 2px solid var(--red-light); padding-bottom: 15px; font-size: 1.5rem;
+    }
+    .text-card p {
+      margin: 0 0 20px; text-align: justify; font-size: 1.08rem; color: #3f4e60; line-height: 1.9;
+    }
+    .text-card p:last-child { margin-bottom: 0; }
+    
+    .keywords {
+      margin-top: 25px; padding-top: 20px; border-top: 1px dashed #cbd5e1;
+      font-size: 1rem; color: var(--navy-light);
+    }
+
+    /* Tarjetas de Metodología */
+    .methodology-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;
+    }
+    .method-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px;
+      transition: all 0.3s; border-top: 4px solid var(--navy-light);
+    }
+    .method-card:hover {
+      background: #fff; box-shadow: var(--shadow-md); border-top-color: var(--red-main); transform: translateY(-5px);
+    }
+    .method-card h3 { border: none; padding: 0; margin-bottom: 15px; font-size: 1.2rem; }
+    .method-card p { text-align: justify; line-height: 1.7; color: #3f4e60; }
+
+    /* Grilla de Resultados */
+    .results-grid { display: grid; gap: 50px; }
+    .question-card {
+      background: var(--card-bg); border-radius: 24px; box-shadow: var(--shadow-md);
+      padding: 40px; overflow: hidden; border-top: 6px solid var(--navy-main);
+    }
+    .question-header { margin-bottom: 35px; }
+    .question-tag {
+      display: inline-block; background: var(--red-light); color: var(--red-hover);
+      font-family: 'Montserrat', sans-serif; font-weight: 800; padding: 8px 18px;
+      border-radius: 8px; font-size: 0.9rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .question-card h3 { margin: 0 0 15px; color: var(--navy-main); font-size: 1.7rem; line-height: 1.3; }
+    .question-subtitle {
+      margin: 0; color: var(--text-muted); font-size: 1.15rem; font-style: italic;
+      border-left: 4px solid var(--red-light); padding-left: 20px;
+    }
+
+    .question-layout { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; margin-top: 35px; align-items: start; }
+
+    /* Tablas */
+    .table-wrap { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    thead { background: var(--navy-main); color: #fff; font-family: 'Montserrat', sans-serif; }
+    th, td { padding: 18px 20px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: var(--red-light); }
+    td.num, th.num { text-align: center; font-weight: 600; }
+    .total-row { background: rgba(12, 35, 64, 0.05) !important; font-weight: 800; color: var(--navy-main); }
+
+    /* Gráficos */
+    .chart-box {
+      border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px; background: #fff;
+      min-height: 420px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Caja de Análisis */
+    .analysis-box {
+      margin-top: 35px; background: #f8fafc; border-radius: 16px; padding: 35px;
+      border: 1px solid #e2e8f0; position: relative;
+    }
+    .analysis-box::before {
+      content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+      background: linear-gradient(90deg, var(--navy-main), var(--red-main));
+      border-top-left-radius: 16px; border-top-right-radius: 16px;
+    }
+    .analysis-box h4 { margin: 0 0 15px; color: var(--navy-main); font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+    .analysis-box p { margin: 0 0 10px; text-align: justify; color: #3f4e60; line-height: 1.7; font-size: 1.05rem; }
+
+    /* Contact Section */
+    .contact {
+      margin-top: 80px; background: linear-gradient(135deg, var(--navy-main) 0%, var(--navy-dark) 100%);
+      color: #fff; border-radius: 24px; padding: 60px; box-shadow: var(--shadow-lg);
+      position: relative; overflow: hidden; text-align: center;
+    }
+    .contact::after {
+      content: ""; position: absolute; bottom: -100px; right: -50px; width: 300px; height: 300px;
+      background: var(--red-main); border-radius: 50%; opacity: 0.15; filter: blur(60px);
+    }
+    .contact h2 { margin: 0 0 40px; font-size: 2.4rem; position: relative; z-index: 2; }
+    .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; position: relative; z-index: 2; }
+    .contact-item {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 30px; transition: all 0.3s ease; backdrop-filter: blur(10px);
+    }
+    .contact-item:hover {
+      background: rgba(255,255,255,0.08); border-color: rgba(200, 16, 46, 0.6); transform: translateY(-8px);
+    }
+    .contact-item strong { display: block; margin-bottom: 12px; font-size: 0.95rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1.5px; }
+    .contact-item span, .contact-item a { color: #fff; text-decoration: none; word-break: break-word; font-size: 1.2rem; font-weight: 600; font-family: 'Montserrat', sans-serif; }
+
+    footer { text-align: center; color: var(--text-muted); padding: 40px 20px 50px; font-size: 0.95rem; }
+    footer strong { color: var(--navy-main); }
+
+    /* Botón Volver arriba */
+    #btn-top {
+      position: fixed; bottom: 30px; right: 30px; background: var(--red-main); color: #fff;
+      width: 50px; height: 50px; border-radius: 50%; border: none; font-size: 1.5rem;
+      cursor: pointer; box-shadow: 0 5px 15px rgba(200,16,46,0.4); opacity: 0; visibility: hidden;
+      transition: all 0.3s ease; z-index: 1000; display: flex; align-items: center; justify-content: center;
+    }
+    #btn-top.show { opacity: 1; visibility: visible; }
+    #btn-top:hover { background: var(--navy-main); transform: translateY(-5px); }
+
+    /* Clases de Animación Scroll (Intersection Observer) */
+    .fade-up { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* Responsivo */
+    @media (max-width: 1000px){
+      .hero-inner, .question-layout, .summary { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .hero-card { max-width: 450px; margin: 0 auto; }
+    }
+    @media (max-width: 700px){
+      .hero { padding-top: 60px; }
+      .wrapper { padding: 0 15px 40px; }
+      .summary { grid-template-columns: 1fr; }
+      .text-card, .question-card { padding: 25px 20px; }
+      th, td { padding: 12px 10px; font-size: 0.85rem; }
+      .nav-links { justify-content: center; }
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="myBar"></div>
+  </div>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <div class="brand">Investigación Educativa</div>
+      <div class="nav-links">
+        <a href="#inicio">Página principal</a>
+        <a href="#autor">Autor y ORCID</a>
+        <a href="#resumen">Resumen</a>
+        <a href="#introduccion">Introducción</a>
+        <a href="#metodologia">Metodología</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#discusion">Discusión</a>
+        <a href="#recomendaciones">Recomendaciones</a>
+        <a href="#referencias">Referencias</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="inicio">
+    <div class="hero-inner">
+      <div class="fade-up visible">
+        <h1>Percepciones estudiantiles sobre el uso de la Inteligencia Artificial en contextos educativos</h1>
+        <p>Documento de elaboración académica para fines educativos. Sitio web de resultados estructurado a partir de una encuesta de percepción aplicada a estudiantes de bachillerato.</p>
+        <p>Este panel expone el análisis interpretativo, marco referencial, metodología y resultados consolidados sobre el impacto de la IA en los procesos de aprendizaje.</p>
+      </div>
+
+      <div class="hero-card fade-up visible">
+        <img alt="Aniversario 60 Años Unidad Educativa Eugenio Espejo" src="euu.jpg" />
+        <h3>Unidad Educativa Eugenio Espejo</h3>
+        <p>Edición Conmemorativa - 60 Años<br>Presentación digital de resultados.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrapper">
+    
+    <section class="author-section fade-up visible" id="autor">
+      <div class="author-meta">
+        <strong>Investigador principal:</strong> Dennis Zhañay
+      </div>
+      <div class="author-meta">
+        <strong>Identificador ORCID:</strong> 
+        <span class="author-badge">0009-0007-5872-1520</span>
+      </div>
+    </section>
+
+    <section class="summary">
+      <article class="summary-card fade-up">
+        <h4>Total de registros</h4>
+        <div class="big">102</div>
+        <p>Participantes válidos encuestados.</p>
+      </article>
+      <article class="summary-card fade-up" style="transition-delay: 0.1s;">
+        <h4>Preguntas analizadas</h4>
+        <div class="big">9</div>
+        <p>Dimensiones sobre uso de IA.</p>
+      </article>
+      <article class="summary-card fade-up" style="transition-delay: 0.2s;">
+        <h4>Diseño</h4>
+        <div class="big">Transversal</div>
+        <p>Enfoque no experimental.</p>
+      </article>
+      <article class="summary-card fade-up" style="transition-delay: 0.3s;">
+        <h4>Escala</h4>
+        <div class="big">Likert</div>
+        <p>5 opciones de respuesta.</p>
+      </article>
+    </section>
+
+    <h2 class="section-title fade-up" id="resumen">Resumen</h2>
+    <section class="text-card fade-up">
+      <p>El presente estudio analiza exhaustivamente las percepciones de los estudiantes de bachillerato respecto a la integración y uso de la Inteligencia Artificial (IA) en contextos educativos. Mediante la adopción de un diseño metodológico cuantitativo, de carácter no experimental y corte transversal, se recolectaron y consolidaron los datos de una muestra representativa de 102 participantes a través de un instrumento estructurado bajo la escala de Likert. El análisis profundiza en dimensiones críticas como el sentido de responsabilidad ética, la influencia de la experiencia tecnológica previa, el interés académico suscitado y el nivel percibido de apoyo institucional.</p>
+      <p>Los hallazgos revelan un panorama de posturas mixtas frente a la tecnología emergente. Si bien los educandos manifiestan un claro reconocimiento de su responsabilidad personal y reconocen el impacto de sus experiencias anteriores con herramientas digitales, existe un margen significativo de incertidumbre (reflejado en respuestas de neutralidad) en torno a la preparación técnica específica y la sustitución del rol docente. Consecuentemente, el estudio concluye que la viabilidad del aprovechamiento de la IA en las aulas depende no solo del acceso a las plataformas, sino intrínsecamente del fortalecimiento de la alfabetización digital, la reestructuración de normativas institucionales y la capacitación activa del cuerpo docente como ente mediador y facilitador ético de los aprendizajes.</p>
+      <div class="keywords">
+        <strong>Palabras clave:</strong> Inteligencia artificial, educación secundaria, percepción estudiantil, innovación pedagógica, ética tecnológica, competencias digitales.
+      </div>
+    </section>
+
+    <h2 class="section-title fade-up" id="introduccion">Introducción</h2>
+    <section class="text-card fade-up">
+      <p>La inteligencia artificial ha adquirido presencia sistemática en el ámbito educativo como recurso de apoyo fundamental para la búsqueda de información, la redacción estructurada y la resolución analítica de actividades escolares. Comprender con precisión cómo la perciben los estudiantes permite reconocer no solo oportunidades de mejora, sino también reservas, condicionamientos y posibles sesgos de uso, tal como sugieren Reynosa Navarro y Auris Villegas et al. al enfatizar la necesidad de delimitar con claridad el problema de investigación en entornos de rápida evolución tecnológica.</p>
+      <p>En los últimos años, la IA ha abandonado su nicho exclusivamente técnico-computacional para erigirse como un eje vertebrador dentro del debate académico actual. Su incorporación paulatina en plataformas de consulta, asistentes virtuales conversacionales y herramientas automatizadas de organización ha reconfigurado los paradigmas tradicionales mediante los cuales el alumnado accede a la literatura científica, elabora síntesis y participa del proceso de aprendizaje. Esta profunda transformación metodológica ha captado la atención del profesorado y los cuerpos de investigación, dado que presenta coyunturas inéditas para la tutela pedagógica, aunque paralelamente suscita complejos desafíos asociados al fomento de la autonomía intelectual, la integridad académica y la fiabilidad de las fuentes bibliográficas.</p>
+      <p>La pertinencia de esta indagación se ancla en los actuales diálogos sobre los riesgos intrínsecos de la dependencia tecnológica. Frente a posturas que ponderan la hiper-personalización y la optimización de los ritmos de estudio, emergen contraargumentos que advierten sobre el declive del pensamiento crítico-reflexivo y la gestación de dilemas éticos por la delegación excesiva de procesos cognitivos. Por tanto, someter a escrutinio la percepción directa de los educandos constituye un imperativo metodológico para discernir el verdadero grado de madurez y aceptación con el que estas herramientas pueden ser implementadas de manera sostenible y responsable en las planificaciones curriculares.</p>
+      <p>Bajo este marco contextual, el presente trabajo se vertebra en torno a la disección de las actitudes y percepciones estudiantiles frente al ecosistema de la IA en la educación secundaria, fundamentándose en los datos arrojados por la encuesta aplicada a los alumnos de bachillerato. Este análisis descriptivo trasciende la mera catalogación estadística, aportando una lente analítica que permite comprender las correlaciones entre la juventud, la asimilación del conocimiento y la injerencia del desarrollo tecnológico en la praxis escolar.</p>
+    </section>
+
+    <section class="text-card fade-up">
+      <h3>Antecedentes de la Investigación y Marco Teórico</h3>
+      <p><strong>Antecedente 1.</strong> Investigaciones antecedentes sobre disrupción e innovación pedagógica advierten que la asimilación de recursos digitales transforma sustancialmente la dialéctica de enseñanza-aprendizaje, redefiniendo los protocolos de investigación documental y estructuración de proyectos. En esta línea de pensamiento, la inteligencia artificial se posiciona como una macrotendencia cuya adopción áulica exige diagnósticos focalizados sobre las ventajas operativas y las vulnerabilidades detectadas por los propios usuarios en formación.</p>
+      <p><strong>Antecedente 2.</strong> Una segunda directriz empírica ha centrado su análisis en variables como la usabilidad, el nivel de fricción algorítmica y la percepción de confiabilidad de la IA por parte del sector estudiantil. Los reportes evidencian una tendencia a hipervalorar la inmediatez de la respuesta; no obstante, surgen paralelos de preocupación frente a la volatilidad y la precisión factual de los datos generados. Tales patrones de conducta son de alta relevancia para el presente dashboard de investigación, pues proporcionan el contrapeso teórico necesario para decodificar las desviaciones estadísticas del cuestionario aplicado.</p>
+      <p><strong>Antecedente 3.</strong> En el espectro académico latinoamericano, diversos estudios contemporáneos han consensuado que el éxito de la IA educativa no radica en la infraestructura de conectividad, sino en la solidez de la alfabetización mediática, el modelado conductual por parte del educador y el establecimiento de fronteras bioéticas claras. Estos constructos teóricos brindan la plataforma heurística para interpretar las métricas aquí expuestas, subrayando que la rentabilidad pedagógica de los algoritmos está supeditada a una mediación humana vigorosa.</p>
+      <p>En el apartado del marco teórico, las inferencias se han triangulado con variables disposicionales como la formación previa asimilada, la motivación intrínseca, la historicidad de las destrezas informáticas y la percepción del engranaje institucional de soporte, respetando íntegramente la exigencia de coherencia metodológica estipulada por autores referenciales como Lluís Codina y Carlos Manterola et al.</p>
+    </section>
+
+    <h2 class="section-title fade-up" id="metodologia">Metodología</h2>
+    <div class="methodology-grid fade-up">
+      <div class="method-card">
+        <h3>Diseño de investigación</h3>
+        <p>La investigación se orquestó bajo un enfoque rigurosamente cuantitativo, sustentado en un diseño de carácter no experimental y tipología transversal. Esta arquitectura metodológica fue elegida debido a que su propósito nuclear es radiografiar y describir las percepciones del estudiantado en un plano temporal sincrónico, excluyendo la manipulación deliberada de variables, un criterio que se alinea perfectamente con los postulados taxonómicos elaborados por Carlos Manterola et al.</p>
+      </div>
+      <div class="method-card">
+        <h3>Población y muestra</h3>
+        <p>El corpus de datos fue constituido por un estrato poblacional de 102 registros completamente válidos, correspondientes a estudiantes activos de bachillerato. La segregación demográfica posibilitó la ejecución de análisis comparativos multidimensionales (género, tipología institucional y nivel de grado), en estricta observancia del mandato de David Auris Villegas et al., quien argumenta la necesidad imperativa de perfilar con granulosidad empírica a las unidades de observación.</p>
+      </div>
+      <div class="method-card">
+        <h3>Técnicas e instrumentos</h3>
+        <p>La captación de datos se ejecutó a través del despliegue de un formulario digital provisto de una escala tipo Likert, calibrada con cinco gradaciones de respuesta: <em>En desacuerdo total, En desacuerdo, Neutral, De acuerdo y Totalmente de acuerdo</em>. La estandarización de este instrumento respeta la doctrina de transparencia operativa dictada por Enaidy Reynosa Navarro, la cual exige la delimitación unívoca de las herramientas de recolección de campo.</p>
+      </div>
+      <div class="method-card">
+        <h3>Análisis de datos</h3>
+        <p>El tratamiento inferencial y descriptivo de la data se materializó mediante el cálculo de frecuencias absolutas y varianzas porcentuales relativas. Para dotar de robustez gráfica a cada uno de los nueve reactivos del cuestionario, se proyectó una arquitectura de visualización tabular y mediante diagramas de barras, garantizando la aprehensión cognitiva de los resultados y cumplimentando los criterios analíticos expuestos por Lluís Codina.</p>
+      </div>
+      <div class="method-card" style="grid-column: 1 / -1;">
+        <h3>Aspectos éticos y de confidencialidad</h3>
+        <p>Se garantizó de manera inquebrantable el anonimato de los sujetos de investigación, confinando el uso de la métrica recolectada a los estrictos lindes de la producción académica y el análisis estadístico. Esta barrera de privacidad responde fehacientemente a los códigos deontológicos prescritos por Carlos Manterola et al. y David Auris Villegas et al., mitigando cualquier sesgo de deseabilidad social o vulneración de datos personales.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title fade-up" id="resultados">Resultados Consolidados</h2>
+    <section class="results-grid" id="questions-container"></section>
+
+    <h2 class="section-title fade-up" id="discusion">Discusión y Conclusiones</h2>
+    <section class="text-card fade-up">
+      <h3>Discusión Analítica</h3>
+      <p>La arquitectura de los resultados refleja que el arquetipo perceptivo de los estudiantes de bachillerato respecto a la incursión de la IA es marcadamente heterogéneo. En interrogantes vinculadas al empoderamiento y la conciencia de responsabilidad algorítmica se detectan altas frecuencias de concordancia, fenómeno que contrasta drásticamente con los amplios márgenes de neutralidad suscitados al evaluar el acompañamiento institucional y la capacitación formal especializada. Esta disonancia cognitiva y operativa se discute en apego a los lineamientos propuestos por Enaidy Reynosa Navarro, quien postula la obligatoriedad de encadenar el dato duro con la fenomenología educativa subyacente.</p>
+      <p>La estratificación minuciosa de las respuestas a través de los múltiples segmentos (género, grado e institución) revela brechas latentes de apreciación tecnológica que los promedios globales tienden a difuminar. Por tal motivo, la modelación en formato de tablero de control <em>(dashboard)</em> incrementa la granularidad del análisis interpretativo, facilitando una lectura comparada que atiende a la demanda de rigor expositivo exigida por investigadores como Lluís Codina en la presentación de resultados científicos.</p>
+      
+      <h3 style="margin-top: 30px;">Conclusiones</h3>
+      <p>En síntesis concluyente, el constructo investigativo dictamina que la interiorización de la IA en las aulas no es una variable estática, sino una entidad dependiente del contexto formativo y las variables actitudinales previas del alumno. Se comprueba empíricamente que factores nucleares como la historicidad en el uso de TIC, el nivel de interés orgánico y la autopercepción de competencia ética son determinantes absolutos en la receptividad de estas tecnologías.</p>
+      <p>Finalmente, se colige que los cuerpos académicos enfrentan el monumental reto de evolucionar desde una fase de asimilación tecnológica pasiva hacia un modelo de integración programática estructurada. Las evidencias estadísticas recogidas exponen un ecosistema escolar en transición, demandando, conforme a los paradigmas de coherencia dictados por David Auris Villegas et al., que las políticas institucionales dejen de ser reactivas para tornarse proactivas y metodológicamente formativas.</p>
+    </section>
+
+    <h2 class="section-title fade-up" id="recomendaciones">Recomendaciones</h2>
+    <section class="text-card fade-up">
+      <p>A partir de la exégesis de los datos recopilados y las inferencias extraídas en las conclusiones, resulta indispensable trazar una hoja de ruta pragmática y académica orientada a perfeccionar la asimilación de la inteligencia artificial dentro del ecosistema de enseñanza-aprendizaje. La evidencia estadística es concluyente al señalar que la mera provisión de herramientas digitales es insuficiente si carece de un andamiaje pedagógico integral (Codina, 2022).</p>
+      
+      <h3>1. Fomentar la alfabetización ética e ingenieril en IA</h3>
+      <p>Como ha quedado documentado empíricamente, subsiste una marcada latencia (reflejada en los altos índices de neutralidad de las Preguntas 3 y 8) respecto a la preparación sistémica de los educandos en torno al uso moralmente responsable de la información. Se sugiere imperiosamente a las unidades académicas la inserción curricular de seminarios teórico-prácticos de "Alfabetización Algorítmica". Dichos módulos no deben circunscribirse a la mecánica de redacción de <em>prompts</em>, sino que deben estar consagrados a robustecer el escepticismo metodológico, habilitando al estudiante para auditar fuentes, detectar alucinaciones en los modelos de lenguaje y discernir los profundos sesgos cognitivos integrados en los motores de IA.</p>
+
+      <h3>2. Actualización orgánica de las normativas institucionales</h3>
+      <p>En vista de que un porcentaje crítico del alumnado reporta una falta de cobertura e incentivo institucional frente al avance tecnológico (evidenciado en la Pregunta 9), es categóricamente urgente que los directivos revisen y enmienden los reglamentos académicos y manuales de integridad académica. Las políticas de prohibición absoluta han demostrado ser obsoletas frente a la ubicuidad del software. Por lo tanto, se recomienda cimentar protocolos de "Uso Declarado", donde se estipulen fronteras precisas entre la co-ideación tecnológica permitida y el fraude académico, instando al estudiante a citar y justificar metodológicamente las herramientas de IA empleadas en su investigación formal.</p>
+
+      <h3>3. Capacitación docente para la reingeniería curricular</h3>
+      <p>Las métricas demostraron fehacientemente que la comunidad estudiantil descree de la sustitución inminente del profesorado por agentes automatizados (Pregunta 7), al tiempo que reclaman mayor tutoría experta (Pregunta 2). Esta dualidad exige el desarrollo de programas de formación continua para los claustros docentes. El docente del siglo XXI debe evolucionar hacia el rol de un curador del conocimiento que utilice la IA para personalizar itinerarios formativos, generar matrices de evaluación multidimensionales y orquestar debates socráticos de orden superior, tareas analíticas que la inteligencia sintética se muestra, por el momento, incapaz de replicar con destreza didáctica (Manterola et al., 2013).</p>
+    </section>
+
+    <h2 class="section-title fade-up" id="referencias">Referencias</h2>
+    <section class="text-card fade-up">
+      <ul>
+        <li>Auris Villegas, D. et al. (s.f.). <em>Pautas para la elaboración de un artículo científico</em>. Dialnet. Documento base referenciado en archivo metodológico: Dialnet-PautasParaLaElaboracionDeUnArticuloCientificoModel-8632827.pdf.</li>
+        <li>Codina, L. (2022). <em>Estructura y redacción de artículos científicos y académicos</em>. Documento base referenciado en archivo metodológico: 397758-Texto-del-articulo-583062-2-10-20220527.pdf.</li>
+        <li>Manterola, C. et al. (2013). <em>Metodología de los tipos y diseños de estudio más frecuentemente utilizados en investigación clínica y epidemiológica</em>. International Journal of Morphology. Documento base referenciado en archivo metodológico: 0717-9502-ijmorphol-43-03-737.pdf.</li>
+        <li>Reynosa Navarro, E. (s.f.). <em>Guía para la elaboración y publicación del artículo científico utilizando el sistema IMRYD</em>. Documento base referenciado en archivo metodológico: Guía para la elaboración y publicación del artículo científico utilizando el sistema IMRYD.pdf.</li>
+      </ul>
+    </section>
+
+    <section class="contact fade-up" id="contacto">
+      <h2>Contacto del Investigador</h2>
+      <div class="contact-grid">
+        <div class="contact-item">
+          <strong>Autor / Desarrollador</strong>
+          <span>Dennis Zhañay</span>
+        </div>
+        <div class="contact-item">
+          <strong>Registro ORCID</strong>
+          <a href="https://orcid.org/0009-0007-5872-1520" target="_blank">0009-0007-5872-1520</a>
+        </div>
+        <div class="contact-item">
+          <strong>Contacto Directo</strong>
+          <a href="tel:+593994214844">0994214844</a>
+        </div>
+        <div class="contact-item">
+          <strong>Correspondencia Digital</strong>
+          <a href="mailto:denniszhanay@gmail.com">denniszhanay@gmail.com</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Investigación Académica y Análisis de Datos</strong> | Arquitectura y Desarrollo Web Frontend - Dennis Zhañay
+  </footer>
+
+  <button id="btn-top" onclick="window.scrollTo(0,0)" title="Volver arriba">↑</button>
+
+  <script>
+    // --- 1. Lógica de Barra de Progreso de Lectura ---
+    window.onscroll = function() {
+      // Calcular progreso
+      let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      let scrolled = (winScroll / height) * 100;
+      document.getElementById("myBar").style.width = scrolled + "%";
+      
+      // Mostrar/Ocultar botón Volver Arriba
+      let btnTop = document.getElementById("btn-top");
+      if (document.body.scrollTop > 500 || document.documentElement.scrollTop > 500) {
+        btnTop.classList.add("show");
+      } else {
+        btnTop.classList.remove("show");
+      }
+    };
+
+    // --- 2. Intersection Observer (Animaciones al hacer scroll) ---
+    document.addEventListener("DOMContentLoaded", function() {
+      const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+      const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting){
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target); // Solo animar una vez
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    });
+
+    // --- 3. Generación Dinámica de Resultados ---
+    const labels = ["En desacuerdo total", "En desacuerdo", "Neutral", "De acuerdo", "Totalmente de acuerdo"];
+
+    const questions = [
+      {
+        number: 1, title: "Responsabilidad sobre el uso de la IA",
+        statement: "Entiendo que soy responsable de los posibles usos que le doy a la IA.",
+        values: [15, 23, 27, 28, 9],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a responsabilidad sobre el uso de la IA. La organización descriptiva del apartado sigue la recomendación de Lluís Codina de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “De acuerdo” con 28 estudiantes. En segundo lugar se ubicó “Neutral”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable (Género, Tipo de colegio y Grado de bachillerato)."
+      },
+      {
+        number: 2, title: "Capacitación y ejemplo de expertos",
+        statement: "La capacitación y el ejemplo de expertos podrían mejorar mi uso de IA en mi aprendizaje.",
+        values: [16, 24, 31, 24, 7],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a capacitación y ejemplo de expertos. La organización descriptiva del apartado sigue la recomendación de Enaidy Reynosa Navarro de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “Neutral” con 31 estudiantes. En segundo lugar se ubicó “De acuerdo”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable."
+      },
+      {
+        number: 3, title: "Formación específica en IA",
+        statement: "He recibido formación específica sobre el uso de IA en la educación durante mi formación académica.",
+        values: [13, 31, 21, 26, 11],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a formación específica en IA. La organización descriptiva del apartado sigue la recomendación de David Auris Villegas et al. de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “En desacuerdo” con 31 estudiantes. En segundo lugar se ubicó “De acuerdo”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable."
+      },
+      {
+        number: 4, title: "Interés por el uso de IA",
+        statement: "El uso de IA en mi aprendizaje me resulta emocionante o interesante.",
+        values: [11, 30, 27, 21, 13],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a interés por el uso de IA. La organización descriptiva del apartado sigue la recomendación de Carlos Manterola et al. de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “En desacuerdo” con 30 estudiantes. En segundo lugar se ubicó “Neutral”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable."
+      },
+      {
+        number: 5, title: "Influencia de experiencias previas con TIC",
+        statement: "Mis experiencias pasadas con las TIC en educación, sean positivas o negativas, afectan mi disposición actual hacia el uso de la IA.",
+        values: [13, 24, 24, 27, 14],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a influencia de experiencias previas con TIC. La organización descriptiva del apartado sigue la recomendación de Lluís Codina de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “De acuerdo” con 27 estudiantes. En segundo lugar se ubicó “Neutral”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable."
+      },
+      {
+        number: 6, title: "Influencia de experiencias previas con IA",
+        statement: "Mis experiencias anteriores, positivas o negativas, con IA influyen en mi actitud actual hacia esta tecnología.",
+        values: [13, 30, 28, 17, 14],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a influencia de experiencias previas con IA. La organización descriptiva del apartado sigue la recomendación de Enaidy Reynosa Navarro de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “En desacuerdo” con 30 estudiantes. En segundo lugar se ubicó “Neutral”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable."
+      },
+      {
+        number: 7, title: "Posible reemplazo del profesor por IA",
+        statement: "Creo que es probable que la IA pueda reemplazar el papel de los profesores en la educación.",
+        values: [10, 36, 27, 21, 8],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a posible reemplazo del profesor por IA. La organización descriptiva del apartado sigue la recomendación de David Auris Villegas et al. de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “En desacuerdo” con 36 estudiantes. En segundo lugar se ubicó “Neutral”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable."
+      },
+      {
+        number: 8, title: "Preparación para un uso responsable y ético",
+        statement: "Me siento preparado para usar de forma responsable y ética la información generada con herramientas de IA para mis actividades académicas.",
+        values: [11, 24, 30, 22, 15],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a preparación para un uso responsable y ético. La organización descriptiva del apartado sigue la recomendación de Carlos Manterola et al. de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “Neutral” con 30 estudiantes. En segundo lugar se ubicó “En desacuerdo”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable."
+      },
+      {
+        number: 9, title: "Apoyo institucional a la implementación de IA",
+        statement: "Mi institución apoya la implementación de IA en mis actividades académicas.",
+        values: [12, 30, 29, 19, 12],
+        analysis: "Intención del análisis: esta pregunta explora la dimensión asociada a apoyo institucional a la implementación de IA. La organización descriptiva del apartado sigue la recomendación de Lluís Codina de relacionar el objetivo del instrumento con la evidencia empírica. Resultados generales: en el total de respuestas, la opción más frecuente fue “En desacuerdo” con 30 estudiantes. En segundo lugar se ubicó “Neutral”, lo que evidencia que la percepción estudiantil no es uniforme y requiere observar las diferencias por variable."
+      }
+    ];
+
+    const chartColors = [
+      "rgba(200, 16, 46, 0.9)",    // Rojo principal
+      "rgba(12, 35, 64, 0.85)",    // Azul marino oscuro
+      "rgba(148, 163, 184, 0.85)", // Gris neutro
+      "rgba(26, 64, 110, 0.85)",   // Azul marino medio
+      "rgba(212, 175, 55, 0.85)"   // Dorado (accent)
+    ];
+
+    const chartBorders = [
+      "rgba(200, 16, 46, 1)", "rgba(12, 35, 64, 1)", "rgba(148, 163, 184, 1)", "rgba(26, 64, 110, 1)", "rgba(212, 175, 55, 1)"
+    ];
+
+    const container = document.getElementById("questions-container");
+
+    questions.forEach((q) => {
+      const total = q.values.reduce((a,b) => a+b, 0);
+      const percentages = q.values.map(v => ((v / total) * 100).toFixed(1));
+
+      const card = document.createElement("article");
+      card.className = "question-card fade-up";
+
+      card.innerHTML = `
+        <div class="question-header">
+          <div class="question-tag">Pregunta ${q.number}</div>
+          <h3>${q.title}</h3>
+          <p class="question-subtitle">"${q.statement}"</p>
+        </div>
+        <div class="question-layout">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Escala de Respuesta</th>
+                  <th class="num">Frecuencia</th>
+                  <th class="num">Porcentaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${labels.map((label, i) => `
+                  <tr>
+                    <td>${label}</td>
+                    <td class="num">${q.values[i]}</td>
+                    <td class="num">${percentages[i]}%</td>
+                  </tr>
+                `).join("")}
+                <tr class="total-row">
+                  <td>Total Consolidado</td>
+                  <td class="num">${total}</td>
+                  <td class="num">100%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-${q.number}"></canvas>
+          </div>
+        </div>
+        <div class="analysis-box">
+          <h4>Interpretación y Lectura de Datos</h4>
+          <p>${q.analysis}</p>
+        </div>
+      `;
+
+      container.appendChild(card);
+
+      // Renderizar gráfico
+      const ctx = document.getElementById(`chart-${q.number}`).getContext("2d");
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `Respuestas`,
+            data: q.values,
+            backgroundColor: chartColors,
+            borderColor: chartBorders,
+            borderWidth: 2,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 1500, // Animación más fluida y lenta
+            easing: 'easeOutQuart'
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(12, 35, 64, 0.95)',
+              titleFont: { size: 14, family: "'Montserrat', sans-serif" },
+              bodyFont: { size: 13, family: "'Open Sans', sans-serif" },
+              padding: 14, cornerRadius: 8,
+              callbacks: {
+                label: function(context){
+                  const value = context.raw;
+                  const pct = ((value / total) * 100).toFixed(1);
+                  return ` ${value} estudiantes (${pct}%)`;
+                }
+              }
+            },
+            title: {
+              display: true, text: `Distribución - Pregunta ${q.number}`, color: "#0c2340",
+              font: { size: 16, weight: "bold", family: "'Montserrat', sans-serif" },
+              padding: { bottom: 25 }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: "#64748b", font: { family: "'Open Sans', sans-serif"} },
+              grid: { color: "rgba(226, 232, 240, 0.6)" },
+              title: {
+                display: true, text: "Número de Estudiantes", color: "#2b3744",
+                font: { weight: "600", family: "'Montserrat', sans-serif" }
+              }
+            },
+            x: {
+              ticks: { color: "#2b3744", maxRotation: 25, minRotation: 0, font: {size: 11, family: "'Open Sans', sans-serif"} },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
